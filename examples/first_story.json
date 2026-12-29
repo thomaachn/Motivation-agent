@@ -1,0 +1,48 @@
+{
+  "topic": "Arunima Sinha's journey from recovering after a life-changing train accident to reaching the summit of Mount Everest",
+  "person": "Arunima Sinha",
+  "editorial_note": "Use respectful language about disability. Do not imply that disability itself is something to be overcome. Focus on Sinha's mountaineering goal, training and documented achievement. Generic stock footage must not be presented as actual footage of Sinha or her expedition.",
+  "facts": [
+    {
+      "id": "F1",
+      "text": "A NITI Aayog profile states that Sinha lost her left leg after being thrown from a train during a robbery attempt in 2011.",
+      "source_ids": ["S1"]
+    },
+    {
+      "id": "F2",
+      "text": "She trained under Bachendri Pal at the Tata Steel Adventure Foundation before her Everest expedition.",
+      "source_ids": ["S1", "S2"]
+    },
+    {
+      "id": "F3",
+      "text": "On 21 May 2013, Sinha reached the summit of Mount Everest and became the first female amputee to climb the mountain.",
+      "source_ids": ["S2", "S3"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Women Transforming India 2017 – Arunima Sinha awardee profile",
+      "publisher": "NITI Aayog, Government of India",
+      "url": "https://www.niti.gov.in/sites/default/files/2018-12/Women-Transforming-India-2017-Awardees.pdf#page=9",
+      "published_at": "",
+      "accessed_at": "2026-12-27"
+    },
+    {
+      "id": "S2",
+      "title": "Spirited Arunima conquers Mt. Everest",
+      "publisher": "Tata Steel",
+      "url": "https://www.tatasteel.com/newsroom/press-releases/india/2013/spirited-arunima-conquers-mt-everest/",
+      "published_at": "2013-05-21",
+      "accessed_at": "2026-12-27"
+    },
+    {
+      "id": "S3",
+      "title": "First female amputee to climb Everest",
+      "publisher": "Guinness World Records",
+      "url": "https://www.guinnessworldrecords.com/world-records/550815-first-female-amputee-to-climb-everest",
+      "published_at": "",
+      "accessed_at": "2026-12-27"
+    }
+  ]
+}

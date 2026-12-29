@@ -1,0 +1,40 @@
+{
+  "topic": "The real-life journey of [person or subject]",
+  "person": "[Full name, if applicable]",
+  "editorial_note": "[Optional context or caution. Do not add unsourced claims.]",
+  "facts": [
+    {
+      "id": "F1",
+      "text": "[One concise, verifiable fact about the person's life or achievement.]",
+      "source_ids": ["S1"]
+    },
+    {
+      "id": "F2",
+      "text": "[A second verified fact. Avoid interpretations presented as facts.]",
+      "source_ids": ["S1", "S2"]
+    },
+    {
+      "id": "F3",
+      "text": "[A verified turning point or outcome.]",
+      "source_ids": ["S2"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "[Source title]",
+      "publisher": "[Publisher or organization]",
+      "url": "https://example.com/source-one",
+      "published_at": "[YYYY-MM-DD or blank]",
+      "accessed_at": "[YYYY-MM-DD]"
+    },
+    {
+      "id": "S2",
+      "title": "[Second source title]",
+      "publisher": "[Publisher or organization]",
+      "url": "https://example.com/source-two",
+      "published_at": "[YYYY-MM-DD or blank]",
+      "accessed_at": "[YYYY-MM-DD]"
+    }
+  ]
+}
