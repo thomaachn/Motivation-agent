@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "topic": "Arunima Sinha's path to Everest",
+  "person": "Arunima Sinha",
+  "facts": [
+    {
+      "id": "F1",
+      "text": "In 2011, Sinha was pushed from a train after refusing to part with her gold chain; she lost her left leg.",
+      "source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "id": "F2",
+      "text": "While being treated at AIIMS, she resolved to climb Everest.",
+      "source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "id": "F3",
+      "text": "After discharge, she completed the basic mountaineering course at NIM, Uttarkashi.",
+      "source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "id": "F4",
+      "text": "In 2012, she trained under Bachendri Pal at TSAF's Uttarkashi camp.",
+      "source_ids": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "id": "F5",
+      "text": "She climbed Island Peak (6,150 m) in 2012 as Everest preparation.",
+      "source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "id": "F6",
+      "text": "She reached Everest's summit on 21 May 2013 after a 52-day expedition; Guinness records her as the first female amputee to climb Everest.",
+      "source_ids": [
+        "S2",
+        "S3"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Arunima Sinha profile – Women Transforming India Awards 2017",
+      "publisher": "NITI Aayog / PIB",
+      "url": "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=170314",
+      "published_at": "2017-08-29",
+      "accessed_at": "2026-12-29"
+    },
+    {
+      "id": "S2",
+      "title": "Spirited Arunima conquers Mt. Everest",
+      "publisher": "Tata Steel",
+      "url": "https://www.tatasteel.com/newsroom/press-releases/india/2013/spirited-arunima-conquers-mt-everest/",
+      "published_at": "2013-05-21",
+      "accessed_at": "2026-12-29"
+    },
+    {
+      "id": "S3",
+      "title": "First female amputee to climb Everest",
+      "publisher": "Guinness World Records",
+      "url": "https://www.guinnessworldrecords.com/world-records/550815-first-female-amputee-to-climb-everest",
+      "published_at": "",
+      "accessed_at": "2026-12-29"
+    }
+  ],
+  "editorial_note": "Use respectful, restrained narration. Do not dramatise the injury or invent emotions, training details, or scenes."
+}

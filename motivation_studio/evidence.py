@@ -137,6 +137,56 @@ def load_evidence_pack(path: str | Path) -> dict[str, Any]:
             "verified details so the source context fits the first MVP prompt."
         )
 
+    raw_constraints = raw.get("claim_constraints", [])
+    if not isinstance(raw_constraints, list) or len(raw_constraints) > 12:
+        raise EvidencePackError("claim_constraints must be a list containing no more than 12 items")
+
+    claim_constraints: list[dict[str, Any]] = []
+    constraint_ids: set[str] = set()
+    for index, item in enumerate(raw_constraints, start=1):
+        if not isinstance(item, dict):
+            raise EvidencePackError(f"claim_constraints[{index - 1}] must be an object")
+        constraint_id = _require_text(
+            item.get("id"), f"claim_constraints[{index - 1}].id", limit=32
+        )
+        if constraint_id in constraint_ids:
+            raise EvidencePackError(f"Duplicate claim constraint id: {constraint_id}")
+        reason = _require_text(
+            item.get("reason"), f"claim constraint {constraint_id} reason", limit=300
+        )
+        forbidden = item.get("forbidden_phrases")
+        if not isinstance(forbidden, list) or not forbidden or len(forbidden) > 12:
+            raise EvidencePackError(
+                f"Claim constraint {constraint_id} must contain 1–12 forbidden_phrases"
+            )
+        phrases = [
+            _require_text(value, f"claim constraint {constraint_id} phrase", limit=120)
+            for value in forbidden
+        ]
+        referenced = item.get("source_ids", [])
+        if not isinstance(referenced, list):
+            raise EvidencePackError(
+                f"Claim constraint {constraint_id} source_ids must be a list"
+            )
+        unknown = [value for value in referenced if value not in source_ids]
+        if unknown:
+            raise EvidencePackError(
+                f"Claim constraint {constraint_id} references unknown source id(s): {', '.join(unknown)}"
+            )
+        severity = str(item.get("severity", "high")).strip().lower()
+        if severity not in {"high", "medium", "low"}:
+            raise EvidencePackError(
+                f"Claim constraint {constraint_id} severity must be high, medium, or low"
+            )
+        constraint_ids.add(constraint_id)
+        claim_constraints.append({
+            "id": constraint_id,
+            "reason": reason,
+            "forbidden_phrases": list(dict.fromkeys(phrases)),
+            "source_ids": list(dict.fromkeys(referenced)),
+            "severity": severity,
+        })
+
     editorial_note = str(raw.get("editorial_note", "")).strip()[:500]
     if editorial_note:
         try:
@@ -151,39 +201,54 @@ def load_evidence_pack(path: str | Path) -> dict[str, Any]:
         "facts": facts,
         "sources": sources,
         "editorial_note": editorial_note,
+        "claim_constraints": claim_constraints,
     }
 
 
-def format_evidence_context(pack: dict[str, Any]) -> str:
-    """Format compact, source-linked notes for the script-generation prompt."""
-    lines = [
-        "Use only the evidence below for concrete biographical or historical claims.",
-        f"Story topic: {pack['topic']}",
-    ]
-    if pack.get("person"):
-        lines.append(f"Main person: {pack['person']}")
-
-    lines.append("Verified fact notes:")
+def format_evidence_context(pack: dict[str, Any], *, include_urls: bool = True) -> str:
+    """Format compact source-linked notes for the LLM prompt budget."""
+    lines = [f"Story: {pack['topic']}; person: {pack.get('person', '')}", "Fact notes:"]
     for fact in pack["facts"]:
+        source_ids = ",".join(fact["source_ids"])
+        lines.append(f"[{fact['id']}] [{source_ids}] {fact['text']}")
+
+    if pack.get("sources"):
+        lines.append("Sources:")
+        for source in pack["sources"]:
+            publisher = source.get("publisher") or source.get("title")
+            source_line = f"[{source['id']}] {publisher}: {source['title']}"
+            if include_urls:
+                source_line += f" ({source['url']})"
+            lines.append(source_line)
+
+    for constraint in pack.get("claim_constraints", []):
+        phrases = "; ".join(constraint.get("forbidden_phrases", []))
         lines.append(
-            f"- [{fact['id']}] {fact['text']} (source IDs: {', '.join(fact['source_ids'])})"
+            f"[{constraint['id']}] AVOID '{phrases}': {constraint['reason']}"
         )
 
-    lines.append("Source records:")
-    for source in pack["sources"]:
-        publisher = f"; {source['publisher']}" if source.get("publisher") else ""
-        lines.append(
-            f"- [{source['id']}] {source['title']}{publisher}: {source['url']}"
-        )
-
-    if pack.get("editorial_note"):
+    # Avoid duplicating editorial cautions that are already represented by
+    # structured claim constraints. The full note remains in the saved draft.
+    if pack.get("editorial_note") and not pack.get("claim_constraints"):
         lines.append(f"Editorial note: {pack['editorial_note']}")
 
     context = "\n".join(lines)
+    if len(context) > 1550 and include_urls:
+        # Prefer full source URLs when they fit. For larger evidence packs, retain
+        # publisher/title plus domain so all facts and claim constraints remain.
+        compact_lines = []
+        for line in lines:
+            replaced = line
+            for source in pack.get("sources", []):
+                full = f" ({source['url']})"
+                domain = f" [{urlparse(source['url']).netloc}]"
+                replaced = replaced.replace(full, domain)
+            compact_lines.append(replaced)
+        context = "\n".join(compact_lines)
     if len(context) > 1550:
         raise EvidencePackError(
             "Formatted source context exceeds the 1,550-character MVP budget. "
-            "Shorten the fact notes or source titles; the script instructions also "
-            "need space within VideoForge's 2,000-character limit."
+            "Shorten fact notes or source titles; the script instructions also need "
+            "space within VideoForge's 2,000-character prompt limit."
         )
     return context

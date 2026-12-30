@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "topic": "Arunima Sinha's path to Everest",
+  "person": "Arunima Sinha",
+  "facts": [
+    {
+      "id": "F1",
+      "text": "In 2011, Sinha was pushed from a train after refusing to give up her gold chain and lost her left leg.",
+      "source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "id": "F2",
+      "text": "While being treated at AIIMS, she resolved to climb Mount Everest.",
+      "source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "id": "F3",
+      "text": "After discharge, she completed the basic mountaineering course at the Nehru Institute of Mountaineering (NIM), Uttarkashi.",
+      "source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "id": "F4",
+      "text": "In 2012, she trained under Bachendri Pal at the Tata Steel Adventure Foundation camp in Uttarkashi.",
+      "source_ids": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "id": "F5",
+      "text": "In 2012, she climbed Island Peak (6,150 metres) as preparation for Everest.",
+      "source_ids": [
+        "S1"
+      ]
+    },
+    {
+      "id": "F6",
+      "text": "She reached Everest's summit at 10:55 am on 21 May 2013 after a 52-day expedition, becoming the first female amputee to scale the mountain.",
+      "source_ids": [
+        "S1",
+        "S2"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Women Transforming India Awards 2017: Arunima Sinha profile",
+      "publisher": "NITI Aayog / Press Information Bureau",
+      "url": "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=170314",
+      "published_at": "2017-08-29",
+      "accessed_at": "2026-12-29"
+    },
+    {
+      "id": "S2",
+      "title": "Spirited Arunima conquers Mt. Everest",
+      "publisher": "Tata Steel",
+      "url": "https://www.tatasteel.com/newsroom/press-releases/india/2013/spirited-arunima-conquers-mt-everest/",
+      "published_at": "2013-05-21",
+      "accessed_at": "2026-12-29"
+    }
+  ],
+  "editorial_note": "Use restrained, respectful narration. Do not dramatise the injury, invent scenes, or force a motivational moral."
+}
