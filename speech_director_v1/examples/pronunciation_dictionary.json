@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "instructions": "Optional manual overrides. Add an alias OR IPA for a word/phrase only after listening and confirming the intended pronunciation. Captions continue to use the original script spelling.",
+  "instructions": "Optional manual overrides. For Dragon HD Omni, add a written alias only after listening and confirming the intended pronunciation; Omni does not support IPA phoneme tags. Legacy standard voices may use an alias or IPA where their SSML model supports it. Captions always retain the original script spelling.",
   "entries": []
 }

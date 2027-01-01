@@ -1,6 +1,8 @@
-"""Speech Director package for Motivation Studio."""
-
 from .core import (
+    BALANCED_DOCUMENTARY_PROFILE,
+    DEFAULT_VOICE_NAME,
+    MSTTS_NS,
+    SSML_NS,
     SpeechPlanError,
     build_speech_director_prompt,
     build_ssml,
@@ -11,6 +13,10 @@ from .core import (
 )
 
 __all__ = [
+    "BALANCED_DOCUMENTARY_PROFILE",
+    "DEFAULT_VOICE_NAME",
+    "MSTTS_NS",
+    "SSML_NS",
     "SpeechPlanError",
     "build_speech_director_prompt",
     "build_ssml",

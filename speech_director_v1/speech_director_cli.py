@@ -5,12 +5,19 @@ import json
 import sys
 from pathlib import Path
 
+# Make the parent VideoForge project importable when this CLI is run from
+# inside speech_director_v1 (for app.config and app.services.llm).
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from speech_director.core import (
+    DEFAULT_VOICE_NAME,
     SpeechPlanError,
+    build_ssml,
     create_speech_plan,
     load_pronunciation_dictionary,
     write_json,
-    build_ssml,
 )
 from speech_director.azure_synth import synthesize_azure_ssml
 
@@ -45,25 +52,24 @@ def main(argv: list[str] | None = None) -> int:
     plan_input.add_argument("--script-file")
     plan_input.add_argument("--draft-json")
     plan_parser.add_argument("--output", default="storage/speech/speech_plan.json")
-    plan_parser.add_argument("--locale", default="en-IN")
+    plan_parser.add_argument("--locale", default="en-US")
     plan_parser.add_argument("--profile", default="documentary-storytelling")
 
     ssml_parser = subparsers.add_parser("ssml", help="Build SSML locally without calling Azure")
     ssml_parser.add_argument("--plan", required=True)
-    ssml_parser.add_argument("--voice", default="en-IN-PrabhatNeural")
+    ssml_parser.add_argument("--voice", default=DEFAULT_VOICE_NAME)
     ssml_parser.add_argument("--pronunciation-file", default="examples/pronunciation_dictionary.json")
     ssml_parser.add_argument("--output", default="storage/speech/speech_directed.ssml")
     ssml_parser.add_argument("--no-named-styles", action="store_true")
 
     synth_parser = subparsers.add_parser("synthesize", help="Synthesize SSML using configured Azure Speech credentials")
     synth_parser.add_argument("--plan", required=True)
-    synth_parser.add_argument("--voice", default="en-IN-PrabhatNeural")
+    synth_parser.add_argument("--voice", default=DEFAULT_VOICE_NAME)
     synth_parser.add_argument("--pronunciation-file", default="examples/pronunciation_dictionary.json")
     synth_parser.add_argument("--audio-output", default="storage/speech/speech_directed.mp3")
     synth_parser.add_argument("--ssml-output", default="storage/speech/speech_directed.ssml")
     synth_parser.add_argument("--cues-output", default="storage/speech/word_boundaries.json")
     synth_parser.add_argument("--no-named-styles", action="store_true")
-
     args = parser.parse_args(argv)
 
     try:
@@ -103,6 +109,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         from app.config import config
+
         azure_config = getattr(config, "azure", {})
         result = synthesize_azure_ssml(
             plan,
