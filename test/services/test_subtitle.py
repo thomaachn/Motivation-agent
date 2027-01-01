@@ -87,6 +87,60 @@ class TestSubtitleService(unittest.TestCase):
 
         self.assertEqual([item[2] for item in items], ["Hello", "World"])
 
+    def test_correct_preserves_original_when_script_has_unmatched_tail(self):
+        """Never append a zero-duration cue when Whisper lacks a timed tail."""
+        original_srt = (
+            "1\n"
+            "00:00:00,000 --> 00:00:01,000\n"
+            "First sentence.\n\n"
+            "2\n"
+            "00:00:01,100 --> 00:00:02,000\n"
+            "Second sentence.\n\n"
+        )
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            subtitle_file = Path(tmp_dir) / "subtitle.srt"
+            subtitle_file.write_text(original_srt, encoding="utf-8")
+
+            result = subtitle.correct(
+                subtitle_file=str(subtitle_file),
+                video_script="First sentence. Second sentence. Missing final sentence.",
+            )
+
+            corrected_srt = subtitle_file.read_text(encoding="utf-8")
+
+        self.assertFalse(result)
+        self.assertEqual(corrected_srt, original_srt)
+        self.assertNotIn("00:00:00,000 --> 00:00:00,000", corrected_srt)
+        self.assertIn("Second sentence.", corrected_srt)
+
+    def test_correct_keeps_valid_timed_caption_alignment(self):
+        """A fully matched script can still be corrected normally."""
+        original_srt = (
+            "1\n"
+            "00:00:00,100 --> 00:00:01,000\n"
+            "First\n\n"
+            "2\n"
+            "00:00:01,100 --> 00:00:02,000\n"
+            "Second\n\n"
+        )
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            subtitle_file = Path(tmp_dir) / "subtitle.srt"
+            subtitle_file.write_text(original_srt, encoding="utf-8")
+
+            result = subtitle.correct(
+                subtitle_file=str(subtitle_file),
+                video_script="First. Second.",
+            )
+
+            corrected_srt = subtitle_file.read_text(encoding="utf-8")
+
+        self.assertTrue(result)
+        self.assertIn("First", corrected_srt)
+        self.assertIn("Second", corrected_srt)
+        self.assertNotIn("00:00:00,000 --> 00:00:00,000", corrected_srt)
+
 
 if __name__ == "__main__":
     unittest.main()

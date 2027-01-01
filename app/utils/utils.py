@@ -232,6 +232,13 @@ def split_string_by_punctuations(s):
             txt += char
             continue
 
+        if char == ":" and previous_char.isdigit() and next_char.isdigit():
+            # A colon between digits is part of a clock time (e.g. "10:55 am"),
+            # not a subtitle sentence boundary. Splitting it creates separate
+            # expected lines "10" and "55 am" that Edge TTS word cues cannot match.
+            txt += char
+            continue
+
         if char not in const.PUNCTUATIONS:
             txt += char
         else:

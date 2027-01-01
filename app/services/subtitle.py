@@ -197,8 +197,48 @@ def similarity(a, b):
     return 1 - (distance / max_length)
 
 
+def _srt_time_to_seconds(value: str) -> float:
+    """Convert an SRT timestamp (HH:MM:SS,mmm) to seconds."""
+    hours, minutes, seconds_ms = value.strip().split(":")
+    seconds, milliseconds = seconds_ms.split(",")
+    return (
+        int(hours) * 3600
+        + int(minutes) * 60
+        + int(seconds)
+        + int(milliseconds) / 1000.0
+    )
+
+
+def _subtitle_items_have_valid_timings(items) -> bool:
+    """Reject missing, zero-length, negative, or backwards SRT timings."""
+    previous_start = -1.0
+    for item in items:
+        timing = item[1]
+        try:
+            start_text, end_text = timing.split(" --> ")
+            start = _srt_time_to_seconds(start_text)
+            end = _srt_time_to_seconds(end_text)
+        except (ValueError, TypeError):
+            return False
+        if start < 0 or end <= start or start < previous_start:
+            return False
+        previous_start = start
+    return True
+
+
 def correct(subtitle_file, video_script):
+    """Correct Whisper captions against the script without inventing timestamps.
+
+    If the script contains more speakable chunks than Whisper supplied timed
+    chunks, keep the original Whisper SRT intact. The previous implementation
+    appended unmatched script lines with 00:00:00,000 --> 00:00:00,000, which
+    creates invalid captions at the beginning of the video.
+    """
     subtitle_items = file_to_subtitles(subtitle_file)
+    if not subtitle_items:
+        logger.warning("no timed Whisper subtitles available; skipping correction")
+        return False
+
     normalized_script = utils.normalize_script_for_subtitle_matching(video_script)
     script_lines = utils.split_string_by_punctuations(normalized_script)
 
@@ -215,81 +255,72 @@ def correct(subtitle_file, video_script):
             new_subtitle_items.append(subtitle_items[subtitle_index])
             script_index += 1
             subtitle_index += 1
-        else:
-            combined_subtitle = subtitle_line
-            start_time = subtitle_items[subtitle_index][1].split(" --> ")[0]
-            end_time = subtitle_items[subtitle_index][1].split(" --> ")[1]
-            next_subtitle_index = subtitle_index + 1
+            continue
 
-            while next_subtitle_index < len(subtitle_items):
-                next_subtitle = subtitle_items[next_subtitle_index][2].strip()
-                if similarity(
-                    script_line, combined_subtitle + " " + next_subtitle
-                ) > similarity(script_line, combined_subtitle):
-                    combined_subtitle += " " + next_subtitle
-                    end_time = subtitle_items[next_subtitle_index][1].split(" --> ")[1]
-                    next_subtitle_index += 1
-                else:
-                    break
+        combined_subtitle = subtitle_line
+        start_time = subtitle_items[subtitle_index][1].split(" --> ")[0]
+        end_time = subtitle_items[subtitle_index][1].split(" --> ")[1]
+        next_subtitle_index = subtitle_index + 1
 
-            if similarity(script_line, combined_subtitle) > 0.8:
-                logger.warning(
-                    f"Merged/Corrected - Script: {script_line}, Subtitle: {combined_subtitle}"
-                )
-                new_subtitle_items.append(
-                    (
-                        len(new_subtitle_items) + 1,
-                        f"{start_time} --> {end_time}",
-                        script_line,
-                    )
-                )
-                corrected = True
+        while next_subtitle_index < len(subtitle_items):
+            next_subtitle = subtitle_items[next_subtitle_index][2].strip()
+            combined_candidate = combined_subtitle + " " + next_subtitle
+            if similarity(script_line, combined_candidate) > similarity(
+                script_line, combined_subtitle
+            ):
+                combined_subtitle = combined_candidate
+                end_time = subtitle_items[next_subtitle_index][1].split(" --> ")[1]
+                next_subtitle_index += 1
             else:
-                logger.warning(
-                    f"Mismatch - Script: {script_line}, Subtitle: {combined_subtitle}"
-                )
-                new_subtitle_items.append(
-                    (
-                        len(new_subtitle_items) + 1,
-                        f"{start_time} --> {end_time}",
-                        script_line,
-                    )
-                )
-                corrected = True
+                break
 
-            script_index += 1
-            subtitle_index = next_subtitle_index
-
-    # Process the remaining lines of the script.
-    while script_index < len(script_lines):
-        logger.warning(f"Extra script line: {script_lines[script_index]}")
-        if subtitle_index < len(subtitle_items):
-            new_subtitle_items.append(
-                (
-                    len(new_subtitle_items) + 1,
-                    subtitle_items[subtitle_index][1],
-                    script_lines[script_index],
-                )
+        if similarity(script_line, combined_subtitle) > 0.8:
+            logger.warning(
+                f"Merged/Corrected - Script: {script_line}, Subtitle: {combined_subtitle}"
             )
-            subtitle_index += 1
         else:
-            new_subtitle_items.append(
-                (
-                    len(new_subtitle_items) + 1,
-                    "00:00:00,000 --> 00:00:00,000",
-                    script_lines[script_index],
-                )
+            logger.warning(
+                f"Mismatch - Script: {script_line}, Subtitle: {combined_subtitle}"
             )
-        script_index += 1
+        new_subtitle_items.append(
+            (
+                len(new_subtitle_items) + 1,
+                f"{start_time} --> {end_time}",
+                script_line,
+            )
+        )
         corrected = True
+        script_index += 1
+        subtitle_index = next_subtitle_index
+
+    # If the script still has lines after all timed Whisper segments are used,
+    # there is no trustworthy timing for those lines. Do not make up a zero-time
+    # cue or silently stretch the preceding cue: preserve the original SRT so
+    # the captions remain importable and the mismatch can be reviewed.
+    if script_index < len(script_lines):
+        remaining = script_lines[script_index:]
+        logger.warning(
+            "subtitle/script alignment incomplete; preserving original Whisper SRT "
+            "instead of creating untimed captions. Unmatched script lines: "
+            + " | ".join(remaining)
+        )
+        return False
+
+    if not _subtitle_items_have_valid_timings(new_subtitle_items):
+        logger.warning(
+            "corrected subtitle timings are invalid; preserving original Whisper SRT"
+        )
+        return False
 
     if corrected:
         with open(subtitle_file, "w", encoding="utf-8") as fd:
             for i, item in enumerate(new_subtitle_items):
                 fd.write(f"{i + 1}\n{item[1]}\n{item[2]}\n\n")
         logger.info("Subtitle corrected")
-    else:
-        logger.success("Subtitle is correct")
+        return True
+
+    logger.success("Subtitle is correct")
+    return True
 
 
 if __name__ == "__main__":

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "profile": "documentary-storytelling",
+  "locale": "en-IN",
+  "source_script": "In 2011, Arunima Sinha was pushed from a train after refusing to hand over her gold chain. A second train on the adjoining track ran over her, and she lost her left leg.\n\nWhile recovering at AIIMS, she made a decision: she would climb Mount Everest.\n\nAfter leaving hospital, she completed the basic mountaineering course at the Nehru Institute of Mountaineering in Uttarkashi. She trained under Bachendri Pal at the Tata Steel Adventure Foundation and climbed Island Peak, 6,150 metres high, as preparation.\n\nOn 21 May 2013, after a 52-day expedition, she reached Everest's summit at 10:55 am, becoming the first female amputee to climb the mountain.",
+  "segments": [
+    {
+      "text": "In 2011, Arunima Sinha was pushed from a train after refusing to hand over her gold chain.",
+      "index": 1,
+      "intent": "serious",
+      "delivery_note": "Measured, clear opening.",
+      "rate_delta_pct": -2,
+      "pitch_delta_st": 0.0,
+      "pause_before_ms": 120,
+      "focus_words": [
+        "2011"
+      ]
+    },
+    {
+      "text": "A second train on the adjoining track ran over her, and she lost her left leg.",
+      "index": 2,
+      "intent": "serious",
+      "delivery_note": "Steady, emphasize the loss.",
+      "rate_delta_pct": -1,
+      "pitch_delta_st": 0.0,
+      "pause_before_ms": 80,
+      "focus_words": []
+    },
+    {
+      "text": "While recovering at AIIMS, she made a decision: she would climb Mount Everest.",
+      "index": 3,
+      "intent": "reflective",
+      "delivery_note": "Thoughtful tone, hint of resolve.",
+      "rate_delta_pct": -1,
+      "pitch_delta_st": 0.0,
+      "pause_before_ms": 150,
+      "focus_words": [
+        "decision"
+      ]
+    },
+    {
+      "text": "After leaving hospital, she completed the basic mountaineering course at the Nehru Institute of Mountaineering in Uttarkashi.",
+      "index": 4,
+      "intent": "factual",
+      "delivery_note": "Clear, informative delivery.",
+      "rate_delta_pct": 0,
+      "pitch_delta_st": 0.0,
+      "pause_before_ms": 0,
+      "focus_words": []
+    },
+    {
+      "text": "She trained under Bachendri Pal at the Tata Steel Adventure Foundation and climbed Island Peak, 6,150 metres high, as preparation.",
+      "index": 5,
+      "intent": "determined",
+      "delivery_note": "Confident, purposeful.",
+      "rate_delta_pct": 0,
+      "pitch_delta_st": 0.2,
+      "pause_before_ms": 0,
+      "focus_words": []
+    },
+    {
+      "text": "On 21 May 2013, after a 52-day expedition, she reached Everest's summit at 10:55 am, becoming the first female amputee to climb the mountain.",
+      "index": 6,
+      "intent": "achievement",
+      "delivery_note": "Earned confidence, slight uplift.",
+      "rate_delta_pct": 0,
+      "pitch_delta_st": 0.3,
+      "pause_before_ms": 200,
+      "focus_words": []
+    }
+  ],
+  "pronunciation_watchlist": [
+    "Arunima Sinha",
+    "AIIMS",
+    "Nehru Institute of Mountaineering",
+    "Uttarkashi",
+    "Bachendri Pal",
+    "Tata Steel Adventure Foundation",
+    "Island Peak",
+    "Mount Everest",
+    "21 May 2013"
+  ],
+  "human_review_required": true,
+  "notes": [
+    "Speech direction is metadata; source_script is not rewritten.",
+    "Named emotional styles are applied only when the selected voice documents support them.",
+    "Pronunciation aliases/IPA must be reviewed by a human before use."
+  ]
+}

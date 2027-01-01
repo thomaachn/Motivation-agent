@@ -24,6 +24,7 @@ from moviepy.audio.io.AudioFileClip import AudioFileClip
 from openai import OpenAI
 
 from app.config import config
+from app.services.caption_formatter import build_readable_caption_items
 from app.utils import utils
 
 _DEFAULT_EDGE_TTS_TIMEOUT_SECONDS = 30.0
@@ -1676,17 +1677,46 @@ def create_subtitle(sub_maker: SubMaker, text: str, subtitle_file: str):
     text = _format_text(text)
     script_lines = utils.split_string_by_punctuations(text)
     try:
+        used_word_level_formatter = False
         if hasattr(sub_maker, "cues") and sub_maker.cues:
-            sub_items = _build_subtitle_items_from_edge_cues(sub_maker, script_lines)
+            # Edge TTS 7.x provides word-boundary timestamps. Prefer compact,
+            # short-form caption blocks when every word cue maps to the script.
+            # If cues are phrase-level or do not align exactly, preserve the
+            # established sentence-level formatter instead of inventing timing.
+            sub_items = build_readable_caption_items(
+                sub_maker.cues,
+                text,
+                max_words=7,
+                max_chars=56,
+                max_line_chars=34,
+                max_duration=3.8,
+                max_gap=0.60,
+                max_chars_per_second=22.0,
+            )
+            if sub_items:
+                used_word_level_formatter = True
+                logger.info(
+                    f"formatted word-level TTS cues into {len(sub_items)} readable caption blocks"
+                )
+            else:
+                logger.info(
+                    "word-level caption formatting not applicable; using sentence-level subtitle alignment"
+                )
+                sub_items = _build_subtitle_items_from_edge_cues(
+                    sub_maker, script_lines
+                )
         else:
             sub_items = _build_subtitle_items_from_legacy_submaker(
                 sub_maker, script_lines
             )
 
-        if len(sub_items) != len(script_lines):
+        if not used_word_level_formatter and len(sub_items) != len(script_lines):
             logger.warning(
                 f"failed, sub_items len: {len(sub_items)}, script_lines len: {len(script_lines)}"
             )
+            return
+        if len(sub_items) == 0:
+            logger.warning("failed to create any subtitle cues")
             return
 
         _write_subtitle_items(sub_items, subtitle_file)
